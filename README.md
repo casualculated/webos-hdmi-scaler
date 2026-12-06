@@ -133,7 +133,8 @@ edge of the window is not always on the same pixels.
 
 ## How it works
 
-The whole app is one HTML file ([app/index.html](app/index.html)).
+The app is plain HTML, CSS and JavaScript with no dependencies. All the logic
+is in [app/app.js](app/app.js).
 
 - **Picture:** a web app on webOS can embed an external input in a `<video>`
   element:
