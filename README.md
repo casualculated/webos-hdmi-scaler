@@ -162,6 +162,16 @@ useful thing to attach to an issue.
 | Screensaver still appears | Check the `screensaver:` line in diagnostics. |
 | App disappeared | Developer Mode expired - see *Keep Developer Mode alive*. |
 
+## Releasing
+
+Releases are built by GitHub Actions ([.github/workflows/build.yml](.github/workflows/build.yml)):
+
+1. Set the new version in `app/appinfo.json` (and `VERSION` in `app/app.js`), commit.
+2. Tag and push: `git tag v0.1.1 && git push origin v0.1.1`
+
+The workflow packages the app and attaches the `.ipk` to a GitHub Release.
+Every other push builds the `.ipk` as a downloadable workflow artifact.
+
 ## License
 
 [MIT](LICENSE)
