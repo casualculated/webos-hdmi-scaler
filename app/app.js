@@ -120,12 +120,22 @@
   }
 
   function hudText() {
-    return inputName(input) + '   ' + Math.round(scale * 100) + '%\n' + status +
-      '\n← → input   ↑ ↓ size';
+    return inputName(input) + '   ' + Math.round(scale * 100) + '%\n' + status + '\n';
+  }
+
+  function renderHud() {
+    hud.textContent = hudText();
+    hud.appendChild(document.createTextNode('←→ input   '));
+    // the TV font draws a wide gap between the up/down arrows, see .updown in style.css
+    var ud = document.createElement('span');
+    ud.className = 'updown';
+    ud.textContent = '↑↓';
+    hud.appendChild(ud);
+    hud.appendChild(document.createTextNode(' size'));
   }
 
   function showHud(keep) {
-    hud.textContent = hudText();
+    renderHud();
     hud.style.opacity = '1';
     clearTimeout(hudTimer);
     if (!keep) hudTimer = setTimeout(function () { hud.style.opacity = '0'; }, HUD_MS);
@@ -362,9 +372,39 @@
   // ------------------------------------------------------------------
   // Remote
   // ------------------------------------------------------------------
+  // OK: short press = info box, hold = diagnostics, any press while the
+  // diagnostics panel is open = close it.
+  // Robust against two things seen on real TVs:
+  //  - a missing keyup (otherwise OK would stay "held" forever),
+  //  - the Magic Remote pointer: while the on-screen cursor is visible, OK
+  //    arrives as a mouse click instead of a key event.
   var okTimer = null;
   var okDown = false;
   var okLong = false;
+  var okConsumed = false;
+  var okLastDown = 0;
+  var OK_REPEAT_GAP_MS = 800;  // longer gap between keydowns = a new press
+
+  function okPress() {
+    clearTimeout(okTimer);
+    okDown = true;
+    okLong = false;
+    okConsumed = false;
+    if (diagOpen) {              // close on press, don't wait for keyup
+      closeDiag();
+      okConsumed = true;
+      return;
+    }
+    okTimer = setTimeout(function () { okLong = true; openDiag(); }, LONG_PRESS_MS);
+  }
+
+  function okRelease() {
+    clearTimeout(okTimer);
+    var wasDown = okDown;
+    okDown = false;
+    if (!wasDown || okLong || okConsumed) return;
+    showHud();
+  }
 
   document.addEventListener('keydown', function (e) {
     switch (e.keyCode) {
@@ -373,22 +413,24 @@
       case KEY.LEFT:  switchInput(-1); break;
       case KEY.RIGHT: switchInput(1); break;
       case KEY.OK:
-        if (okDown) return;  // auto-repeat while held
-        okDown = true;
-        okLong = false;
-        clearTimeout(okTimer);
-        okTimer = setTimeout(function () { okLong = true; openDiag(); }, LONG_PRESS_MS);
+        var now = Date.now();
+        var isRepeat = okDown && (now - okLastDown) < OK_REPEAT_GAP_MS;
+        okLastDown = now;
+        if (!isRepeat) okPress();
         break;
     }
   });
 
   document.addEventListener('keyup', function (e) {
-    if (e.keyCode !== KEY.OK) return;
+    if (e.keyCode === KEY.OK) okRelease();
+  });
+
+  // Pointer mode: a click acts like a short OK (no long press here).
+  document.addEventListener('click', function () {
     clearTimeout(okTimer);
     okDown = false;
-    if (okLong) return;           // long press already handled
-    if (diagOpen) closeDiag();    // short press: close diagnostics...
-    else showHud();               // ...or show the info box
+    if (diagOpen) closeDiag();
+    else showHud();
   });
 
   // ------------------------------------------------------------------

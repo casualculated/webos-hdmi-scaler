@@ -36,6 +36,12 @@ html, body {
   transition: opacity 0.4s;
   white-space: pre-line;
 }
+/* Pull the up/down arrows closer together (negative spacing after each
+   character), then give the space back after the pair. */
+.updown {
+  letter-spacing: -0.3em;
+  margin-right: 0.3em;
+}
 #diag {
   position: absolute;
   top: 30px;
