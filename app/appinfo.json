@@ -1,0 +1,11 @@
+{
+  "id": "io.github.casualculated.hdmiscaler",
+  "version": "0.1.0",
+  "vendor": "casualculated",
+  "type": "web",
+  "main": "index.html",
+  "title": "HDMI Scaler",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "requiredACG": []
+}
